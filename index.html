@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#111827"><title>Maze Escape</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111827;color:#f9fafb;font-family:Arial,sans-serif;display:flex;justify-content:center;touch-action:manipulation}main{width:min(100%,540px);padding:16px 12px 28px;text-align:center}h1{margin:5px 0;font-size:28px}.sub{color:#cbd5e1;margin:0 0 12px}.stats{display:flex;gap:8px;margin:12px 0}.stat{flex:1;background:#1f2937;border-radius:12px;padding:9px;font-weight:bold}.stat span{color:#38bdf8}#board{width:100%;max-width:450px;margin:auto;display:grid;grid-template-columns:repeat(15,1fr);gap:2px;background:#334155;padding:5px;border-radius:12px;touch-action:none}.cell{aspect-ratio:1;background:#e2e8f0;border-radius:3px}.wall{background:#475569}.goal{background:#f59e0b}.player{background:#22c55e;border-radius:50%;transform:scale(.72)}#message{min-height:32px;color:#fbbf24;font-weight:bold;margin:12px 0 4px}.controls{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,56px);gap:8px;justify-content:center;margin:12px auto}button{border:0;border-radius:13px;background:#0284c7;color:white;font-size:23px;font-weight:bold;padding:10px}button:active{background:#0369a1;transform:scale(.96)}.empty{visibility:hidden}.actions{display:flex;justify-content:center;gap:10px}.actions button{font-size:15px}.help{font-size:12px;color:#cbd5e1;line-height:1.5}
+</style></head><body><main>
+<h1>🧩 MAZE ESCAPE</h1><p class="sub">Find the golden exit. Avoid the walls!</p>
+<div class="stats"><div class="stat">Moves<br><span id="moves">0</span></div><div class="stat">Time<br><span id="time">0s</span></div><div class="stat">Level<br><span id="level">1</span></div></div>
+<div id="board"></div><div id="message">Use the buttons or swipe to move.</div>
+<div class="controls"><button class="empty"> </button><button data-dir="up">▲</button><button class="empty"> </button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div>
+<div class="actions"><button id="restart">↻ Restart</button><button id="newmaze">New Maze</button></div>
+<p class="help">Tap the arrow buttons or swipe on the maze. Reach the golden square to win. Restart to try again.</p>
+</main>
+<script>
+(()=> {
+const layouts=[
+["###############","#S#.....#.....#","#.#.###.#.###.#","#.#...#...#...#","#.###.#####.#.#","#...#.....#.#.#","###.#####.#.#.#","#...#...#...#.#","#.###.#.#####.#","#.....#.....#.#","#.#######.#.#.#","#.........#..E#","###############"],
+["###############","#S....#.......#","#####.#.#####.#","#.....#.....#.#","#.#########.#.#","#.#.......#.#.#","#.#.#####.#.#.#","#...#...#...#.#","###.#.#.#####.#","#...#.#.......#","#.###.#######.#","#.............E","###############"]];
+let idx=0,maze,player,goal,moves=0,secs=0,won=false,timer;
+const board=document.getElementById('board'),msg=document.getElementById('message');
+function load(n){idx=n%layouts.length;maze=layouts[idx].map(x=>x.split(''));for(let r=0;r<maze.length;r++)for(let c=0;c<maze[r].length;c++){if(maze[r][c]==='S')player={r,c};if(maze[r][c]==='E')goal={r,c};}moves=0;secs=0;won=false;document.getElementById('moves').textContent='0';document.getElementById('time').textContent='0s';document.getElementById('level').textContent=idx+1;msg.textContent='Find the golden exit!';clearInterval(timer);timer=setInterval(()=>{if(!won){secs++;document.getElementById('time').textContent=secs+'s';}},1000);draw();}
+function draw(){board.innerHTML='';for(let r=0;r<maze.length;r++)for(let c=0;c<maze[r].length;c++){let d=document.createElement('div');d.className='cell'+(maze[r][c]==='#'?' wall':'');if(r===goal.r&&c===goal.c)d.classList.add('goal');if(r===player.r&&c===player.c)d.classList.add('player');board.appendChild(d);}}
+function move(dir){if(won)return;let delta={up:[-1,0],down:[1,0],left:[0,-1],right:[0,1]}[dir],r=player.r+delta[0],c=player.c+delta[1];if(r<0||r>=maze.length||c<0||c>=maze[0].length||maze[r][c]==='#'){msg.textContent='Wall! Try another direction.';return;}player={r,c};moves++;document.getElementById('moves').textContent=moves;if(r===goal.r&&c===goal.c){won=true;clearInterval(timer);msg.textContent=`🎉 YOU ESCAPED! ${moves} moves in ${secs} seconds.`;}draw();}
+document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('click',()=>move(b.dataset.dir)));
+document.getElementById('restart').onclick=()=>load(idx);document.getElementById('newmaze').onclick=()=>load(idx+1);
+let sx=0,sy=0;board.addEventListener('touchstart',e=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY},{passive:true});board.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;move(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));},{passive:true});
+document.addEventListener('keydown',e=>{let k={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'}[e.key];if(k){e.preventDefault();move(k);}});
+load(0);
+})();
+</script></body></html>
